@@ -1,0 +1,6 @@
+AI 是 mock，没有接真实 API
+开局没有属性分配环节，角色直接叫"V"
+背包系统只有类型定义，物品标记只 console.log
+义体仓展示有 bug——用 i < implant.implants.length 按数组索引映射 8 格，不考虑各义体占用槽位数不同
+gameStore 和 worldStore 职责重叠（都有 world 和 logEntries）
+世界日志组件没实现（WorldLog.vue 在设计文档里有但没做）

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>赛博朋克文字跑团 v0.7.0</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#06060c;color:#e8e8f0;font-family:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif}
+
+.slides{height:100%;position:relative}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s;pointer-events:none;padding:30px 50px}
+.slide.active{opacity:1;pointer-events:auto}
+
+/*── 封面 ──*/
+.slide-s0{flex-direction:column;gap:0;align-items:center;text-align:center;padding:0 80px;justify-content:flex-start}
+.slide-s0 .cov-top{width:100%;height:6px;background:linear-gradient(90deg,transparent,#0ff,transparent);margin-bottom:50px;opacity:.6}
+.slide-s0 .cov-tag{font-family:'Courier New',monospace;font-size:13px;color:#0ff;letter-spacing:6px;border:1px solid rgba(0,255,255,.3);padding:6px 24px;margin-bottom:36px}
+.slide-s0 .cov-title{font-size:52px;font-weight:700;color:#fff;letter-spacing:10px;margin-bottom:8px;text-shadow:0 0 40px rgba(0,255,255,.25)}
+.slide-s0 .cov-title span{color:#0ff}
+.slide-s0 .cov-sub{font-size:18px;color:#88a;letter-spacing:4px;font-family:'Courier New',monospace;margin-bottom:48px}
+.slide-s0 .cov-members{margin-bottom:42px}
+.slide-s0 .cov-members .row{display:flex;gap:30px;justify-content:center;flex-wrap:wrap}
+.slide-s0 .cov-members .m{font-size:20px;color:#dde;letter-spacing:2px;padding:6px 0;position:relative}
+.slide-s0 .cov-members .m::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,255,.4),transparent)}
+.slide-s0 .cov-divider{width:180px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,255,255,.5),transparent);margin-bottom:36px}
+.slide-s0 .cov-desc{font-size:15px;color:#778;line-height:2;max-width:720px;font-family:'Microsoft YaHei','PingFang SC',sans-serif}
+.slide-s0 .cov-desc b{color:#0ff;font-weight:400}
+.slide-s0 .cov-bottom{width:100%;height:6px;background:linear-gradient(90deg,transparent,#0ff,transparent);margin-top:auto;margin-bottom:30px;opacity:.6}
+
+/*── 导航 ──*/
+.nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:100}
+.nav-dot{width:12px;height:12px;border-radius:50%;border:2px solid #556;background:transparent;cursor:pointer;transition:.2s}
+.nav-dot.active{background:#0ff;border-color:#0ff;box-shadow:0 0 10px rgba(0,255,255,.5)}
+.nav-arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:100;background:rgba(6,6,12,.8);border:1px solid #445;color:#99a;font-size:22px;width:48px;height:48px;cursor:pointer;transition:.2s;border-radius:3px}
+.nav-arrow:hover{border-color:#0ff;color:#0ff}
+.nav-prev{left:10px}.nav-next{right:10px}
+.pager{position:fixed;top:18px;right:28px;z-index:100;font-family:'Courier New',monospace;font-size:15px;color:#889}
+
+/*── 排版 ──*/
+h1{font-family:'Courier New',monospace;font-size:46px;color:#0ff;letter-spacing:8px;text-shadow:0 0 20px rgba(0,255,255,.3)}
+h2{font-family:'Courier New',monospace;font-size:28px;color:#0ff;letter-spacing:4px}
+
+.slide-s1x{flex-direction:row;gap:30px;align-items:center}
+.slide-s1x img{flex:1;min-width:0;max-width:52%;max-height:78vh;border:1px solid #334;border-radius:4px;box-shadow:0 0 40px rgba(0,255,255,.08);object-fit:contain}
+
+.slide-s2{flex-direction:row;gap:24px;align-items:center}
+.slide-s2 .text-col{flex:0 0 340px;display:flex;flex-direction:column;gap:10px}
+.slide-s2 .text-col .item{font-family:'Courier New',monospace;font-size:18px;color:#cde;padding:6px 12px;border-left:2px solid #0ff;line-height:1.6}
+.slide-s2 .text-col .item b{color:#0ff;font-weight:400}
+.slide-s2 img{flex:1;min-width:0;max-width:65%;max-height:78vh;border:1px solid #334;border-radius:4px;box-shadow:0 0 40px rgba(0,255,255,.08);object-fit:contain}
+
+.slide-s3{flex-direction:row;gap:24px;align-items:center}
+.slide-s3 .text-col{flex:0 0 380px;display:flex;flex-direction:column;gap:12px}
+.slide-s3 .step{font-family:'Courier New',monospace;font-size:17px;color:#cde;padding:10px 14px;background:rgba(0,255,255,.04);border:1px solid rgba(0,255,255,.15);border-radius:3px;line-height:1.6}
+.slide-s3 .step .n{color:#0ff;font-size:20px;margin-right:8px}
+.slide-s3 img{flex:1;min-width:0;max-width:60%;max-height:78vh;border:1px solid #334;border-radius:4px;box-shadow:0 0 40px rgba(0,255,255,.08);object-fit:contain}
+
+.slide-s4{flex-direction:row;gap:24px;align-items:center}
+.slide-s4 .text-col{flex:0 0 350px;display:flex;flex-direction:column;gap:10px}
+.slide-s4 .card{font-family:'Courier New',monospace;padding:10px 14px;background:rgba(10,10,20,.8);border:1px solid #334;border-radius:3px;line-height:1.6}
+.slide-s4 .card h3{color:#0ff;font-size:18px;margin-bottom:4px}
+.slide-s4 .card p{color:#bbc;font-size:15px}
+.slide-s4 img{flex:1;min-width:0;max-width:62%;max-height:78vh;border:1px solid #334;border-radius:4px;box-shadow:0 0 40px rgba(0,255,255,.08);object-fit:contain}
+
+.slide-s5{flex-direction:row;gap:24px;align-items:center}
+.slide-s5 .text-col{flex:0 0 360px;display:flex;flex-direction:column;gap:10px}
+.slide-s5 .card{font-family:'Courier New',monospace;padding:10px 14px;background:rgba(10,10,20,.8);border:1px solid #334;border-radius:3px;line-height:1.6;font-size:15px;color:#bbc}
+.slide-s5 .card h3{color:#0ff;font-size:17px;margin-bottom:4px}
+.slide-s5 .tag{display:inline-block;padding:2px 8px;font-size:12px;border:1px solid rgba(0,255,255,.3);border-radius:2px;color:#0ff;margin-right:4px}
+.slide-s5 img{flex:1;min-width:0;max-width:58%;max-height:78vh;border:1px solid #334;border-radius:4px;box-shadow:0 0 40px rgba(0,255,255,.08);object-fit:contain}
+
+.slide-s6{flex-direction:row;gap:24px;align-items:center}
+.slide-s6 .text-col{flex:0 0 360px;display:flex;flex-direction:column;gap:12px}
+.slide-s6 .schema{display:flex;gap:16px;justify-content:center}
+.slide-s6 .sbox{font-family:'Courier New',monospace;font-size:14px;color:#bbc;padding:12px 16px;border:1px solid rgba(0,255,255,.2);border-radius:3px;line-height:1.9;text-align:left}
+.slide-s6 .sbox .hl{color:#0ff}
+.slide-s6 .sbox.pink{border-color:rgba(255,102,170,.25)}.slide-s6 .sbox .hl2{color:#f6a}
+.slide-s6 .flow{display:flex;gap:8px;align-items:center;font-family:'Courier New',monospace;font-size:13px;color:#99a;justify-content:center;margin-top:8px}
+.slide-s6 .flow span{padding:4px 10px;border:1px solid #334;border-radius:2px}
+.slide-s6 img{flex:1;min-width:0;max-width:55%;max-height:78vh;border:1px solid #334;border-radius:4px;box-shadow:0 0 40px rgba(0,255,255,.08);object-fit:contain}
+
+/*── 缺图占位 ──*/
+.no-img{flex:1;min-width:0;max-width:60%;max-height:78vh;border:1px dashed #334;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#445;font-family:'Courier New',monospace;font-size:16px;aspect-ratio:16/10}
+</style>
+</head>
+<body>
+<div class="pager" id="pager">1 / 6</div>
+
+<div class="slides" id="slides">
+
+<!-- ═══════ SLIDE 0 · 封面 ═══════ -->
+<div class="slide slide-s0 active">
+  <div class="cov-top"></div>
+  <div class="cov-tag">项 目 展 示</div>
+  <div class="cov-title">赛博朋克<span>文字跑团</span></div>
+  <div class="cov-sub">Cyberpunk Text RPG · Vue 3 + Flask + MySQL + DeepSeek</div>
+
+  <div class="cov-members">
+    <div class="row">
+      <div class="m">傅欣睿</div>
+      <div class="m">贺　旭</div>
+      <div class="m">魏辉翔</div>
+    </div>
+    <div class="row">
+      <div class="m">黄　盼</div>
+      <div class="m">温　州</div>
+      <div class="m">邓纪伟</div>
+    </div>
+  </div>
+
+  <div class="cov-divider"></div>
+  <div class="cov-desc">
+    一款基于 <b>DeepSeek-v4</b> 的赛博朋克世界观文字跑团游戏
+  </div>
+  <div class="cov-desc" style="font-size:14px;color:#667;margin-top:6px">
+    三栏沉浸式布局 · 双次 AI 调用（叙事 + 结构提取）· 义体系统 · 战斗检定 · 网络入侵 · 存档管理
+  </div>
+
+  <div class="cov-bottom"></div>
+</div>
+
+<!-- ═══════ SLIDE 1 ═══════ -->
+<div class="slide slide-s1x">
+  <div class="text-col" style="flex:0 0 380px">
+    <h1>赛博朋克文字跑团</h1>
+    <div style="font-size:15px;color:#99a;letter-spacing:3px;font-family:'Courier New',monospace;margin:4px 0 16px">v0.7.0 · Vue 3 + Flask + MySQL + DeepSeek</div>
+    <div style="font-family:'Courier New',monospace;font-size:16px;line-height:2;color:#bbc">
+      <b style="color:#0ff">cyberpunk/</b><br>
+      &emsp;├── <b style="color:#0ff">server/</b><br>
+      &emsp;│&emsp;&emsp;├── routes/ &emsp;API 路由<br>
+      &emsp;│&emsp;&emsp;├── prompts/ &ensp;AI Prompt<br>
+      &emsp;│&emsp;&emsp;└── utils/ &emsp; 标记解析<br>
+      &emsp;├── <b style="color:#0ff">src/</b><br>
+      &emsp;│&emsp;&emsp;├── stores/ &emsp; 数据仓库 ×6<br>
+      &emsp;│&emsp;&emsp;├── components/ 界面组件 ×23<br>
+      &emsp;│&emsp;&emsp;└── services/ &ensp;工具函数 ×5<br>
+      &emsp;├── <b style="color:#0ff">public/</b> &emsp; 音乐文件<br>
+      &emsp;└── <b style="color:#0ff">tutorial/</b> &ensp;教程 ×6
+    </div>
+    <div style="margin-top:14px">
+      <span class="tag py">Python</span>
+      <span class="tag js">JavaScript</span>
+      <span class="tag db">MySQL</span>
+      <span style="font-family:'Courier New',monospace;font-size:14px;color:#667;margin-left:8px">60+ 源文件 · 19 种标记 · 2 张表</span>
+    </div>
+  </div>
+  <img src="img/slide-1.png" alt="项目框架总览" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+  <div class="no-img" style="display:none">📷 slide-1.png</div>
+</div>
+
+<!-- ═══════ SLIDE 2 ═══════ -->
+<div class="slide slide-s2">
+  <div class="text-col">
+    <h2>三栏布局</h2>
+    <div class="item"><b>280px 地图</b><br>像素网格 · 3 区域 · 玩家标记</div>
+    <div class="item"><b>自适应 叙事区</b><br>SceneView · MessageBox · ChoicePanel<br>CombatPanel · DiceRoller · NetrunPanel</div>
+    <div class="item"><b>260px 状态栏</b><br>角色属性 · HP/人性 · 义体 8 格 · 音乐</div>
+    <div class="item"><b>6 个 Pinia Store</b><br>auth · game · character · implant · chat · world</div>
+  </div>
+  <img src="img/slide-2.png" alt="前端三栏布局" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+  <div class="no-img" style="display:none">📷 slide-2.png</div>
+</div>
+
+<!-- ═══════ SLIDE 3 ═══════ -->
+<div class="slide slide-s3">
+  <div class="text-col">
+    <h2>数据流转</h2>
+    <div class="step"><span class="n">1</span>玩家输入文字</div>
+    <div class="step"><span class="n">2</span>chatStore.sendMessage()</div>
+    <div class="step"><span class="n">3</span>POST /api/turn → 等后端</div>
+    <div class="step"><span class="n">4</span>渲染叙事 + 处理 19 种标记</div>
+    <div class="step" style="border-color:rgba(0,255,0,.2);background:rgba(0,255,0,.04)"><span class="n" style="color:#0f0">⚡</span>【敌人】→ CombatPanel<br>【检定】→ DiceRoller<br>【选项】→ ChoicePanel</div>
+  </div>
+  <img src="img/slide-3.png" alt="前端数据流" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+  <div class="no-img" style="display:none">📷 slide-3.png</div>
+</div>
+
+<!-- ═══════ SLIDE 4 ═══════ -->
+<div class="slide slide-s4">
+  <div class="text-col">
+    <h2>后端三大模块</h2>
+    <div class="card">
+      <h3>🎮 /api/turn</h3>
+      <p>接收游戏状态 → 调两次 AI → 叙事 + 标记 → 返回前端</p>
+    </div>
+    <div class="card">
+      <h3>🔐 /api/auth</h3>
+      <p>注册 · 登录 · 登出 · 查当前用户<br>Token Bearer · werkzeug 哈希</p>
+    </div>
+    <div class="card">
+      <h3>💾 /api/saves</h3>
+      <p>GET/POST/DELETE<br>需登录 · user_id 隔离 · 5 槽位</p>
+    </div>
+  </div>
+  <img src="img/slide-4.png" alt="后端三大模块" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+  <div class="no-img" style="display:none">📷 slide-4.png</div>
+</div>
+
+<!-- ═══════ SLIDE 5 ═══════ -->
+<div class="slide slide-s5">
+  <div class="text-col">
+    <h2>AI 两次调用</h2>
+    <div class="card">
+      <h3>🎨 调用1 · 叙事生成</h3>
+      <span class="tag">temp=0.8</span><span class="tag">2048 tokens</span><br>
+      写故事，不管格式，纯粹创作
+    </div>
+    <div style="text-align:center;color:#0ff;font-size:24px;font-family:'Courier New',monospace">↓</div>
+    <div class="card">
+      <h3>📋 调用2 · 结构提取</h3>
+      <span class="tag">temp=0.3</span><span class="tag">1024 tokens</span><br>
+      从叙事提取数据，只输出标记
+    </div>
+    <div style="font-size:13px;color:#778;font-family:'Courier New',monospace;text-align:center;line-height:1.8">
+      【选项】【检定】【敌人】【义体】【NPC】【地点】……<br>共 19 种标记
+    </div>
+  </div>
+  <img src="img/slide-5.png" alt="AI两次调用" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+  <div class="no-img" style="display:none">📷 slide-5.png</div>
+</div>
+
+<!-- ═══════ SLIDE 6 ═══════ -->
+<div class="slide slide-s6">
+  <div class="text-col">
+    <h2>数据库 + 认证</h2>
+    <div class="schema">
+      <div class="sbox">
+        <div class="hl">users</div>
+        <div>id · username</div>
+        <div>password (哈希)</div>
+        <div>token · created_at</div>
+      </div>
+      <div style="color:#f6a;font-size:20px;align-self:center">1:N</div>
+      <div class="sbox pink">
+        <div class="hl2">saves</div>
+        <div>user_id · slot (0~4)</div>
+        <div>summary_json</div>
+        <div class="hl2">data_json</div>
+      </div>
+    </div>
+    <div class="flow">
+      <span>注册→哈希→token</span> →
+      <span>登录→验证→token</span> →
+      <span>Bearer请求→查库</span> →
+      <span>user_id隔离存档</span>
+    </div>
+  </div>
+  <img src="img/slide-6.png" alt="数据库与认证" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+  <div class="no-img" style="display:none">📷 slide-6.png</div>
+</div>
+
+</div>
+
+<button class="nav-arrow nav-prev" onclick="prev()">◀</button>
+<button class="nav-arrow nav-next" onclick="next()">▶</button>
+<div class="nav" id="dots"></div>
+
+<script>
+let cur=0;const N=7;
+function show(i){
+  document.querySelectorAll('.slide').forEach((s,n)=>s.classList.toggle('active',n===i));
+  document.querySelectorAll('.nav-dot').forEach((d,n)=>d.classList.toggle('active',n===i));
+  document.getElementById('pager').textContent=(i+1)+' / '+N;
+}
+function next(){cur=(cur+1)%N;show(cur)}
+function prev(){cur=(cur-1+N)%N;show(cur)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')next();if(e.key==='ArrowLeft')prev()});
+for(let i=0;i<N;i++){const d=document.createElement('span');d.className='nav-dot'+(i===0?' active':'');d.onclick=()=>{cur=i;show(cur)};document.getElementById('dots').appendChild(d)}
+show(0);
+</script>
+</body>
+</html>

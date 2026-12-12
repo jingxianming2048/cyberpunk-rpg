@@ -1,0 +1,417 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>赛博朋克文字跑团 · 项目架构</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a0f;
+    --fg: #e0e0e0;
+    --muted: #8888aa;
+    --line: #2a2a3a;
+    --cyan: #00f0ff;
+    --magenta: #ff00ff;
+    --yellow: #ffe600;
+    --green: #00ff66;
+    --red: #ff3333;
+    --store: #1a2a3a;
+    --comp: #1a1a28;
+    --service: #1a221a;
+    --type: #221a22;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.4 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .sec-title { font-size: 15px; font-weight: 700; fill: var(--cyan); }
+  .sec-num { font-size: 12px; fill: var(--muted); }
+  .box-text { font-size: 12px; fill: var(--fg); }
+  .box-sub { font-size: 10px; fill: var(--muted); }
+  .box-file { font-size: 11px; fill: var(--fg); font-weight: 600; }
+  .arrow { stroke: var(--line); stroke-width: 1.2; fill: none; }
+  .arrow-cyan { stroke: var(--cyan); stroke-width: 1; fill: none; opacity: 0.4; }
+  .arrow-magenta { stroke: var(--magenta); stroke-width: 1; fill: none; opacity: 0.4; }
+  .arrow-yellow { stroke: var(--yellow); stroke-width: 1; fill: none; opacity: 0.4; }
+  .arrow-green { stroke: var(--green); stroke-width: 1; fill: none; opacity: 0.4; }
+  .dash { stroke: var(--line); stroke-width: 0.8; fill: none; stroke-dasharray: 3 3; opacity: 0.5; }
+  .rect-store { fill: var(--store); stroke: var(--cyan); stroke-width: 0.8; rx: 2; }
+  .rect-comp { fill: var(--comp); stroke: var(--magenta); stroke-width: 0.8; rx: 2; }
+  .rect-service { fill: var(--service); stroke: var(--green); stroke-width: 0.8; rx: 2; }
+  .rect-type { fill: var(--type); stroke: var(--yellow); stroke-width: 0.8; rx: 2; }
+  .rect-folder { fill: none; stroke: var(--muted); stroke-width: 0.8; rx: 2; }
+  .rect-layout { fill: var(--comp); stroke: var(--line); stroke-width: 0.6; rx: 1; }
+  .layout-label { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+  .grid-line { stroke: var(--line); stroke-width: 0.5; opacity: 0.3; }
+  marker {
+    overflow: visible;
+  }
+</style>
+
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#555577"/>
+  </marker>
+  <marker id="arr-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#00f0ff" opacity="0.5"/>
+  </marker>
+  <marker id="arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff00ff" opacity="0.5"/>
+  </marker>
+  <marker id="arr-y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffe600" opacity="0.5"/>
+  </marker>
+  <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#00ff66" opacity="0.5"/>
+  </marker>
+</defs>
+
+<main>
+  <svg viewBox="0 0 1060 1520" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- ════════════════════════════════════════════
+          SECTION 1 — 项目文件树
+         ════════════════════════════════════════════ -->
+    <text x="30" y="30" class="sec-title">01 — 项目文件结构</text>
+    <text x="170" y="30" class="sec-num">src/</text>
+
+    <!-- Folders -->
+    <rect x="30" y="48" width="130" height="28" class="rect-folder"/>
+    <text x="48" y="67" class="box-sub">📁 router/</text>
+
+    <rect x="30" y="86" width="130" height="28" class="rect-folder"/>
+    <text x="48" y="105" class="box-sub">📁 types/</text>
+
+    <rect x="30" y="124" width="130" height="28" class="rect-folder"/>
+    <text x="48" y="143" class="box-sub">📁 stores/</text>
+
+    <rect x="30" y="162" width="130" height="28" class="rect-folder"/>
+    <text x="48" y="181" class="box-sub">📁 services/</text>
+
+    <rect x="30" y="200" width="130" height="28" class="rect-folder"/>
+    <text x="48" y="219" class="box-sub">📁 components/</text>
+
+    <rect x="30" y="238" width="130" height="28" class="rect-folder"/>
+    <text x="48" y="257" class="box-sub">📁 styles/</text>
+
+    <!-- Root files -->
+    <rect x="190" y="48" width="140" height="22" rx="2" class="rect-comp" opacity="0.6"/>
+    <text x="200" y="63" class="box-file">main.ts</text>
+
+    <rect x="190" y="78" width="140" height="22" rx="2" class="rect-comp" opacity="0.6"/>
+    <text x="200" y="93" class="box-file">App.vue</text>
+
+    <!-- Router — file -->
+    <rect x="190" y="110" width="140" height="22" rx="2" class="rect-comp" opacity="0.6"/>
+    <text x="200" y="125" class="box-file">index.ts</text>
+
+    <!-- Types — file -->
+    <rect x="190" y="142" width="140" height="22" rx="2" class="rect-type" opacity="0.6"/>
+    <text x="200" y="157" class="box-file">game.ts</text>
+
+    <!-- Stores — files -->
+    <rect x="190" y="172" width="140" height="20" rx="2" class="rect-store" opacity="0.6"/>
+    <text x="200" y="186" class="box-file">gameStore.ts</text>
+    <rect x="335" y="172" width="140" height="20" rx="2" class="rect-store" opacity="0.6"/>
+    <text x="345" y="186" class="box-file">characterStore.ts</text>
+    <rect x="480" y="172" width="140" height="20" rx="2" class="rect-store" opacity="0.6"/>
+    <text x="490" y="186" class="box-file">implantStore.ts</text>
+    <rect x="625" y="172" width="140" height="20" rx="2" class="rect-store" opacity="0.6"/>
+    <text x="635" y="186" class="box-file">chatStore.ts</text>
+    <rect x="770" y="172" width="140" height="20" rx="2" class="rect-store" opacity="0.6"/>
+    <text x="780" y="186" class="box-file">worldStore.ts</text>
+
+    <!-- Services — files -->
+    <rect x="190" y="200" width="160" height="20" rx="2" class="rect-service" opacity="0.6"/>
+    <text x="200" y="214" class="box-file">aiService.ts</text>
+    <rect x="360" y="200" width="160" height="20" rx="2" class="rect-service" opacity="0.6"/>
+    <text x="370" y="214" class="box-file">diceService.ts</text>
+    <rect x="530" y="200" width="160" height="20" rx="2" class="rect-service" opacity="0.6"/>
+    <text x="540" y="214" class="box-file">promptBuilder.ts</text>
+
+    <!-- Components — sub-dirs -->
+    <rect x="190" y="230" width="100" height="20" rx="2" class="rect-folder"/>
+    <text x="200" y="244" class="box-sub">📁 game/</text>
+    <rect x="300" y="230" width="100" height="20" rx="2" class="rect-folder"/>
+    <text x="310" y="244" class="box-sub">📁 setup/</text>
+    <rect x="410" y="230" width="100" height="20" rx="2" class="rect-folder"/>
+    <text x="420" y="244" class="box-sub">📁 ui/</text>
+
+    <!-- Styles — files -->
+    <rect x="190" y="260" width="160" height="20" rx="2" class="rect-service" opacity="0.6"/>
+    <text x="200" y="274" class="box-file">variables.scss</text>
+    <rect x="360" y="260" width="160" height="20" rx="2" class="rect-service" opacity="0.6"/>
+    <text x="370" y="274" class="box-file">global.scss</text>
+
+    <!-- Legend -->
+    <rect x="730" y="48" width="12" height="12" rx="1" class="rect-store"/>
+    <text x="748" y="58" class="box-sub">Store / 状态</text>
+    <rect x="730" y="66" width="12" height="12" rx="1" class="rect-comp"/>
+    <text x="748" y="76" class="box-sub">Component / 组件</text>
+    <rect x="870" y="48" width="12" height="12" rx="1" class="rect-service"/>
+    <text x="888" y="58" class="box-sub">Service / 服务</text>
+    <rect x="870" y="66" width="12" height="12" rx="1" class="rect-type"/>
+    <text x="888" y="76" class="box-sub">Types / 类型</text>
+
+    <!-- ════════════════════════════════════════════
+          SECTION 2 — 页面布局 (3栏)
+         ════════════════════════════════════════════ -->
+    <text x="30" y="320" class="sec-title">02 — 游戏页面布局（三栏）</text>
+    <text x="230" y="320" class="sec-num">GameBoard.vue · CSS Grid 3列</text>
+
+    <!-- Three columns -->
+    <rect x="30" y="338" width="210" height="180" rx="3" class="rect-layout"/>
+    <text x="135" y="360" class="layout-label">260px</text>
+    <text x="135" y="430" class="layout-label" fill="#ff00ff" font-size="12">CharacterSheet</text>
+    <text x="135" y="450" class="layout-label" fill="#8888aa" font-size="10">角色面板</text>
+    <text x="135" y="470" class="layout-label" fill="#555577" font-size="9">属性 · 人性条</text>
+    <text x="135" y="490" class="layout-label" fill="#555577" font-size="9">街头声望 · 余额</text>
+
+    <rect x="248" y="338" width="524" height="180" rx="3" class="rect-layout"/>
+    <text x="510" y="360" class="layout-label">1fr（自适应）</text>
+    <!-- Header bar -->
+    <rect x="256" y="372" width="508" height="24" rx="2" class="rect-comp" opacity="0.4"/>
+    <text x="510" y="388" class="layout-label" fill="#00f0ff" font-size="10">城市名 + 轮次</text>
+    <!-- Chat -->
+    <rect x="256" y="404" width="508" height="72" rx="2" class="rect-comp" opacity="0.3"/>
+    <text x="510" y="445" class="layout-label" fill="#ff00ff" font-size="11">ChatPanel</text>
+    <text x="510" y="462" class="layout-label" fill="#8888aa" font-size="9">对话滚动区 · DM/玩家消息</text>
+    <!-- Input -->
+    <rect x="256" y="484" width="508" height="26" rx="2" class="rect-comp" opacity="0.3"/>
+    <text x="510" y="502" class="layout-label" fill="#ff00ff" font-size="10">InputPanel</text>
+
+    <rect x="780" y="338" width="250" height="180" rx="3" class="rect-layout"/>
+    <text x="905" y="360" class="layout-label">280px</text>
+    <text x="905" y="430" class="layout-label" fill="#ff00ff" font-size="12">ImplantSlot</text>
+    <text x="905" y="450" class="layout-label" fill="#8888aa" font-size="10">义体仓</text>
+    <text x="905" y="470" class="layout-label" fill="#555577" font-size="9">8 格 · 已装义体</text>
+    <text x="905" y="490" class="layout-label" fill="#555577" font-size="9">人性消耗 · 来源故事</text>
+
+    <!-- DiceRoller overlay note -->
+    <rect x="30" y="530" width="1000" height="24" rx="2" class="rect-comp" opacity="0.2"/>
+    <text x="530" y="546" class="layout-label" fill="#ffe600" font-size="11">DiceRoller（弹窗覆盖层） — 检定触发时覆盖在游戏界面上方</text>
+
+    <!-- ════════════════════════════════════════════
+          SECTION 3 — 组件树
+         ════════════════════════════════════════════ -->
+    <text x="30" y="590" class="sec-title">03 — 组件层级</text>
+
+    <!-- App.vue root -->
+    <rect x="460" y="610" width="140" height="30" rx="3" class="rect-comp"/>
+    <text x="530" y="630" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">App.vue</text>
+
+    <!-- Router -->
+    <rect x="260" y="660" width="120" height="26" rx="3" class="rect-service" opacity="0.5"/>
+    <text x="320" y="677" text-anchor="middle" font-size="11" fill="#00ff66">📁 router/</text>
+
+    <!-- SetupWizard -->
+    <rect x="140" y="710" width="130" height="30" rx="3" class="rect-comp" opacity="0.7"/>
+    <text x="205" y="729" text-anchor="middle" font-size="11" fill="#ff00ff">SetupWizard</text>
+
+    <!-- GameBoard -->
+    <rect x="600" y="710" width="130" height="30" rx="3" class="rect-comp"/>
+    <text x="665" y="729" text-anchor="middle" font-size="11" fill="#ff00ff">GameBoard</text>
+
+    <!-- Lines from Router to pages -->
+    <line x1="320" y1="686" x2="205" y2="710" class="arrow"/>
+    <line x1="320" y1="686" x2="665" y2="710" class="arrow"/>
+
+    <!-- SetupWizard label -->
+    <text x="205" y="756" text-anchor="middle" font-size="9" fill="#8888aa">/setup</text>
+
+    <!-- GameBoard children -->
+    <text x="665" y="756" text-anchor="middle" font-size="9" fill="#8888aa">/game</text>
+
+    <!-- CharacterSheet -->
+    <rect x="520" y="780" width="120" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="580" y="798" text-anchor="middle" font-size="10" fill="#ccc">CharacterSheet</text>
+
+    <!-- ChatPanel -->
+    <rect x="650" y="780" width="110" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="705" y="798" text-anchor="middle" font-size="10" fill="#ccc">ChatPanel</text>
+
+    <!-- InputPanel -->
+    <rect x="770" y="780" width="110" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="825" y="798" text-anchor="middle" font-size="10" fill="#ccc">InputPanel</text>
+
+    <!-- ImplantSlot -->
+    <rect x="890" y="780" width="110" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="945" y="798" text-anchor="middle" font-size="10" fill="#ccc">ImplantSlot</text>
+
+    <!-- DiceRoller -->
+    <rect x="680" y="840" width="130" height="28" rx="3" class="rect-comp" opacity="0.5"/>
+    <text x="745" y="858" text-anchor="middle" font-size="10" fill="#ffe600">DiceRoller</text>
+    <text x="745" y="884" text-anchor="middle" font-size="9" fill="#8888aa">覆盖层（独立）</text>
+
+    <!-- Lines from GameBoard to children -->
+    <line x1="665" y1="740" x2="580" y2="780" class="arrow"/>
+    <line x1="665" y1="740" x2="705" y2="780" class="arrow"/>
+    <line x1="665" y1="740" x2="825" y2="780" class="arrow"/>
+    <line x1="665" y1="740" x2="945" y2="780" class="arrow"/>
+    <line x1="665" y1="740" x2="745" y2="840" class="arrow"/>
+
+    <!-- UI sub-components under CharacterSheet -->
+    <rect x="500" y="820" width="100" height="22" rx="2" class="rect-comp" opacity="0.4"/>
+    <text x="550" y="835" text-anchor="middle" font-size="9" fill="#8888aa">HumanityBar</text>
+    <rect x="610" y="820" width="90" height="22" rx="2" class="rect-comp" opacity="0.4"/>
+    <text x="655" y="835" text-anchor="middle" font-size="9" fill="#8888aa">StatRow ×4</text>
+    <line x1="580" y1="808" x2="550" y2="820" class="arrow"/>
+    <line x1="580" y1="808" x2="655" y2="820" class="arrow"/>
+
+    <!-- Modal under DiceRoller -->
+    <rect x="680" y="880" width="80" height="20" rx="2" class="rect-comp" opacity="0.3"/>
+    <text x="720" y="894" text-anchor="middle" font-size="9" fill="#8888aa">Modal</text>
+    <line x1="745" y1="868" x2="720" y2="880" class="arrow"/>
+
+    <!-- ════════════════════════════════════════════
+          SECTION 4 — 数据流
+         ════════════════════════════════════════════ -->
+    <text x="30" y="940" class="sec-title">04 — 状态管理 &amp; 数据流</text>
+    <text x="250" y="940" class="sec-num">Pinia Stores</text>
+
+    <!-- Stores row -->
+    <rect x="30" y="960" width="170" height="36" rx="3" class="rect-store"/>
+    <text x="115" y="974" text-anchor="middle" font-size="11" fill="#00f0ff">gameStore</text>
+    <text x="115" y="989" text-anchor="middle" font-size="9" fill="#8888aa">阶段 · 轮次 · 世界</text>
+
+    <rect x="215" y="960" width="170" height="36" rx="3" class="rect-store"/>
+    <text x="300" y="974" text-anchor="middle" font-size="11" fill="#00f0ff">characterStore</text>
+    <text x="300" y="989" text-anchor="middle" font-size="9" fill="#8888aa">属性 · 人性 · 义体</text>
+
+    <rect x="400" y="960" width="170" height="36" rx="3" class="rect-store"/>
+    <text x="485" y="974" text-anchor="middle" font-size="11" fill="#00f0ff">implantStore</text>
+    <text x="485" y="989" text-anchor="middle" font-size="9" fill="#8888aa">义体列表 · 槽位</text>
+
+    <rect x="585" y="960" width="170" height="36" rx="3" class="rect-store"/>
+    <text x="670" y="974" text-anchor="middle" font-size="11" fill="#00f0ff">chatStore</text>
+    <text x="670" y="989" text-anchor="middle" font-size="9" fill="#8888aa">消息 · AI 加载</text>
+
+    <rect x="770" y="960" width="170" height="36" rx="3" class="rect-store"/>
+    <text x="855" y="974" text-anchor="middle" font-size="11" fill="#00f0ff">worldStore</text>
+    <text x="855" y="989" text-anchor="middle" font-size="9" fill="#8888aa">世界设定 · 日志</text>
+
+    <!-- Components row -->
+    <rect x="30" y="1060" width="135" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="97" y="1078" text-anchor="middle" font-size="10" fill="#ccc">GameBoard</text>
+
+    <rect x="180" y="1060" width="135" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="247" y="1078" text-anchor="middle" font-size="10" fill="#ccc">CharacterSheet</text>
+
+    <rect x="330" y="1060" width="135" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="397" y="1078" text-anchor="middle" font-size="10" fill="#ccc">ImplantSlot</text>
+
+    <rect x="480" y="1060" width="135" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="547" y="1078" text-anchor="middle" font-size="10" fill="#ccc">ChatPanel</text>
+
+    <rect x="630" y="1060" width="135" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="697" y="1078" text-anchor="middle" font-size="10" fill="#ccc">InputPanel</text>
+
+    <rect x="780" y="1060" width="135" height="28" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="847" y="1078" text-anchor="middle" font-size="10" fill="#ccc">DiceRoller</text>
+
+    <rect x="930" y="1060" width="100" height="28" rx="3" class="rect-comp" opacity="0.4"/>
+    <text x="980" y="1078" text-anchor="middle" font-size="10" fill="#ccc">SetupWiz</text>
+
+    <!-- Store → Component connections -->
+    <!-- gameStore → Router, GameBoard -->
+    <line x1="115" y1="996" x2="97" y2="1060" class="arrow-cyan" marker-end="url(#arr-c)"/>
+    <line x1="115" y1="996" x2="247" y2="1060" class="arrow-cyan" marker-end="url(#arr-c)"/>
+
+    <!-- characterStore → CharacterSheet, DiceRoller -->
+    <line x1="300" y1="996" x2="247" y2="1060" class="arrow-magenta" marker-end="url(#arr-m)"/>
+    <line x1="300" y1="996" x2="847" y2="1060" class="arrow-magenta" marker-end="url(#arr-m)"/>
+
+    <!-- implantStore → ImplantSlot -->
+    <line x1="485" y1="996" x2="397" y2="1060" class="arrow-green" marker-end="url(#arr-g)"/>
+
+    <!-- chatStore → ChatPanel, InputPanel, DiceRoller -->
+    <line x1="670" y1="996" x2="547" y2="1060" class="arrow-yellow" marker-end="url(#arr-y)"/>
+    <line x1="670" y1="996" x2="697" y2="1060" class="arrow-yellow" marker-end="url(#arr-y)"/>
+    <line x1="670" y1="996" x2="847" y2="1060" class="arrow-yellow" marker-end="url(#arr-y)"/>
+
+    <!-- worldStore → SetupWizard, GameBoard -->
+    <line x1="855" y1="996" x2="980" y2="1060" class="arrow-cyan" marker-end="url(#arr-c)"/>
+    <line x1="855" y1="996" x2="97" y2="1060" class="arrow-cyan" marker-end="url(#arr-c)"/>
+
+    <!-- Services row -->
+    <text x="30" y="1130" class="sec-num">Services 服务层</text>
+
+    <rect x="30" y="1142" width="200" height="28" rx="3" class="rect-service"/>
+    <text x="130" y="1160" text-anchor="middle" font-size="11" fill="#00ff66">aiService</text>
+
+    <rect x="250" y="1142" width="200" height="28" rx="3" class="rect-service"/>
+    <text x="350" y="1160" text-anchor="middle" font-size="11" fill="#00ff66">diceService</text>
+
+    <rect x="470" y="1142" width="200" height="28" rx="3" class="rect-service"/>
+    <text x="570" y="1160" text-anchor="middle" font-size="11" fill="#00ff66">promptBuilder</text>
+
+    <!-- Service connections -->
+    <line x1="130" y1="1142" x2="670" y2="996" class="arrow-green" marker-end="url(#arr-g)"/>
+    <text x="400" y="1120" text-anchor="middle" font-size="9" fill="#555577">chatStore.sendMessage() 调用</text>
+
+    <line x1="350" y1="1142" x2="847" y2="1088" class="arrow-green" marker-end="url(#arr-g)"/>
+    <text x="620" y="1120" text-anchor="middle" font-size="9" fill="#555577">DiceRoller 调用 check()</text>
+
+    <line x1="570" y1="1142" x2="670" y2="996" class="arrow-green" marker-end="url(#arr-g)"/>
+    <text x="550" y="1105" text-anchor="middle" font-size="9" fill="#555577">构建 System Prompt</text>
+
+    <!-- Types row -->
+    <text x="30" y="1200" class="sec-num">Types 类型层</text>
+    <rect x="30" y="1212" width="940" height="22" rx="2" class="rect-type" opacity="0.5"/>
+    <text x="500" y="1228" text-anchor="middle" font-size="10" fill="#ffe600">game.ts：Attributes · Implant · Character · ChatMessage · DMAnnotation · WorldSetting · GameItem · GameState · AIConfig</text>
+
+    <!-- Arrow from types to stores and services -->
+    <line x1="200" y1="1212" x2="115" y2="996" class="dash"/>
+    <line x1="400" y1="1212" x2="300" y2="996" class="dash"/>
+    <line x1="550" y1="1212" x2="485" y2="996" class="dash"/>
+    <line x1="700" y1="1212" x2="670" y2="996" class="dash"/>
+    <line x1="850" y1="1212" x2="855" y2="996" class="dash"/>
+
+    <!-- ════════════════════════════════════════════
+          SECTION 5 — 核心交互循环
+         ════════════════════════════════════════════ -->
+    <text x="30" y="1280" class="sec-title">05 — 核心交互循环</text>
+
+    <!-- Sequence diagram -->
+    <rect x="30" y="1298" width="160" height="32" rx="3" class="rect-comp" opacity="0.6"/>
+    <text x="110" y="1319" text-anchor="middle" font-size="10" fill="#ccc">用户输入文本</text>
+
+    <rect x="240" y="1298" width="160" height="32" rx="3" class="rect-comp" opacity="0.5"/>
+    <text x="320" y="1319" text-anchor="middle" font-size="10" fill="#ffe600">chatStore.sendMessage()</text>
+
+    <rect x="450" y="1298" width="160" height="32" rx="3" class="rect-service" opacity="0.6"/>
+    <text x="530" y="1319" text-anchor="middle" font-size="10" fill="#00ff66">aiService → AI DM</text>
+
+    <rect x="660" y="1298" width="160" height="32" rx="3" class="rect-service" opacity="0.5"/>
+    <text x="740" y="1319" text-anchor="middle" font-size="10" fill="#00ff66">promptBuilder 解析标记</text>
+
+    <rect x="870" y="1298" width="160" height="32" rx="3" class="rect-comp" opacity="0.5"/>
+    <text x="950" y="1314" text-anchor="middle" font-size="9" fill="#ccc">DM消息 → UI</text>
+    <text x="950" y="1325" text-anchor="middle" font-size="8" fill="#8888aa">检定 / 义体 / 人性变动</text>
+
+    <!-- Arrows -->
+    <line x1="190" y1="1314" x2="240" y2="1314" class="arrow" marker-end="url(#arr)"/>
+    <line x1="400" y1="1314" x2="450" y2="1314" class="arrow" marker-end="url(#arr)"/>
+    <line x1="610" y1="1314" x2="660" y2="1314" class="arrow" marker-end="url(#arr)"/>
+    <line x1="820" y1="1314" x2="870" y2="1314" class="arrow" marker-end="url(#arr)"/>
+
+    <!-- Detailed steps below -->
+    <text x="30" y="1368" font-size="10" fill="#8888aa">① InputPanel 回车 → chatStore.sendMessage(text)</text>
+    <text x="30" y="1388" font-size="10" fill="#8888aa">② chatStore 调用 aiService.sendToDM(context) → 等待 AI 返回</text>
+    <text x="30" y="1408" font-size="10" fill="#8888aa">③ promptBuilder.parseDMAnnotations(raw) 正则提取【标记】</text>
+    <text x="30" y="1428" font-size="10" fill="#8888aa">④ 根据标记类型触发：骰子弹窗 / 义体入仓 / 人性条动画 / 物品入包</text>
+    <text x="30" y="1448" font-size="10" fill="#8888aa">⑤ gameStore.advanceTurn() → 回到 ① 循环</text>
+
+    <!-- Persistence note -->
+    <rect x="30" y="1470" width="1000" height="26" rx="2" class="rect-store" opacity="0.2"/>
+    <text x="530" y="1488" text-anchor="middle" font-size="11" fill="#00f0ff">💾 所有 Pinia Store 挂载 pinia-plugin-persistedstate → localStorage 持久化，刷新不丢档</text>
+
+  </svg>
+</main>

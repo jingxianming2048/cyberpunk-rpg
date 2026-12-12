@@ -1,0 +1,40 @@
+# ===== 隐私与密钥（绝不上传）=====
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+.claude/
+.secrets
+
+# ===== 大文件 / 压缩包 =====
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.gz
+
+# ===== 第三方版权音乐（不随仓库分发）=====
+music/
+**/music/
+
+# ===== 依赖与构建产物 =====
+node_modules/
+dist/
+dist-ssr/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# ===== 编辑器 / 系统 =====
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.local
